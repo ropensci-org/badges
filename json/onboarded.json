@@ -19,7 +19,7 @@
     "pkgname": "dyadicMarkov",
     "submitted": "BoellenruecherM",
     "iss_no": 810,
-    "status": "unknown",
+    "status": "pending",
     "version": "0.1.3.9000",
     "stats_version": null
   },
@@ -197,6 +197,14 @@
     "iss_no": 750,
     "status": "reviewed",
     "version": "0.1.6",
+    "stats_version": null
+  },
+  {
+    "pkgname": "ReliaGrowR",
+    "submitted": "paulgovan",
+    "iss_no": 747,
+    "status": "unknown",
+    "version": "0.3.2",
     "stats_version": null
   },
   {
