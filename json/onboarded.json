@@ -1,5 +1,13 @@
 [
   {
+    "pkgname": "csquares",
+    "submitted": "pepijn-devries",
+    "iss_no": 830,
+    "status": "unknown",
+    "version": "0.1.1",
+    "stats_version": null
+  },
+  {
     "pkgname": "GeneExprLupusMx",
     "submitted": "EveliaCoss",
     "iss_no": 824,
