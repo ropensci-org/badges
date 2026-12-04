@@ -333,7 +333,7 @@
     "iss_no": 717,
     "status": "reviewed",
     "version": "0.1.0.9005",
-    "stats_version": null
+    "stats_version": "0.2"
   },
   {
     "pkgname": "openFDA",
