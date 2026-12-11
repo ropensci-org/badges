@@ -70,6 +70,11 @@ Badge grade: <!--statsgrade-->gold<!--end-statsgrade-->
 Standards version: <!--statsversion-->0.2<!--end-statsversion-->
 ```
 
+Authors can edit their own issue, so `update_badges.R` reads both values from
+the body as of the latest edit by anyone other than the issue author (the bot
+or an editor), using the issue's GraphQL `userContentEdits`. Later edits by
+the author are ignored.
+
 `update_badges.R` joins them into a file name (here `gold-v0.2.svg`). An
 approved issue missing either value, or with no matching file, gets the plain
 `peer-reviewed` badge. To find these, run

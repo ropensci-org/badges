@@ -150,6 +150,42 @@ labels <- vapply (labels, function (i) {
 # only the grade the authors are aiming for:
 stats_grade [!grepl ("^6", labels), ] <- NA_character_
 
+# Authors can edit their own issue, so read the stats values from the body as
+# of the latest edit by someone else (the bot or an editor):
+get_body_last_edited_by_non_author <- function (number, author) {
+    q <- paste0 ("{
+        repository(owner:\"ropensci\", name:\"software-review\") {
+            issue (number: ", number, ") {
+                userContentEdits (first: 100) {
+                    nodes {
+                        editor {
+                            login
+                        }
+                        diff
+                    }
+                }
+            }
+        }
+    }")
+    dat <- gh::gh_gql (query = q)
+    edits <- dat$data$repository$issue$userContentEdits$nodes # newest first
+    for (edit in edits) {
+        editor <- edit$editor$login
+        if (!is.null (editor) && !identical (editor, author) && !is.null (edit$diff)) {
+            return (edit$diff) # full body after this edit
+        }
+    }
+    return ("")
+}
+for (i in which (!is.na (stats_grade [, 1]))) {
+    trusted_body <- get_body_last_edited_by_non_author (number [i], author [i])
+    stats_grade [i, ] <- c (
+        get_html_var (trusted_body, "statsgrade"),
+        get_html_var (trusted_body, "statsversion")
+    )
+}
+stats_grade [!stats::complete.cases (stats_grade), ] <- NA_character_
+
 # SET statistical software review colors and versions
 ## svg_map gets created below from these
 ## doing it this way assumes you always have all versions for each color
