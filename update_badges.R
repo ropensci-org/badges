@@ -102,25 +102,22 @@ while (has_next_page) {
     )
 }
 
-stats_grade <- t (vapply (labels, function (i) {
-    grade <- regmatches (i, regexpr ("approved\\-[a-z]+\\-v[0-9]\\.[0-9]+", i))
-    if (length (grade) == 0L) {
-        grade <- version <- NA_character_
-    } else {
-        version <- gsub ("^.*\\v", "", grade)
-        grade <- gsub ("^approved\\-|\\-v[0-9]\\.[0-9]+$", "", grade)
-    }
-    c (grade, version)
-}, character (2L)))
-# 'stats_grade' then holds all main labels for each approved issue. Current
-# labels are:
-# - 6/approved
-# - 6/approved-bronze-v0.1
-# - 6/approved-bronze-v0.2
-# - 6/approved-silver-v0.1
-# - 6/approved-silver-v0.2
-# - 6/approved-gold-v0.1
-# - 6/approved-gold-v0.2
+# Stats grade and standards version come from HTML variables in the opening
+# comment of the issue, not from labels:
+#   Badge grade: <!--statsgrade-->gold<!--end-statsgrade-->
+#   Standards version: <!--statsversion-->0.2<!--end-statsversion-->
+get_html_var <- function (body, var) {
+    ptn <- paste0 ("<!--", var, "-->[^<]*<!--end-", var, "-->")
+    x <- regmatches (body, regexpr (ptn, body))
+    x <- tolower (trimws (gsub ("<!--[^>]*-->", "", x)))
+    ifelse (length (x) == 0L || !nzchar (x), NA_character_, x)
+}
+stats_grade <- cbind (
+    grade = vapply (body, get_html_var, character (1L), var = "statsgrade", USE.NAMES = FALSE),
+    version = vapply (body, get_html_var, character (1L), var = "statsversion", USE.NAMES = FALSE)
+)
+# Only keep issues that have both values:
+stats_grade [!stats::complete.cases (stats_grade), ] <- NA_character_
 
 
 # Reduce issues down to only those with one of these labels:
@@ -140,16 +137,18 @@ state <- state [index]
 titles <- titles [index]
 labels <- labels [index]
 body <- body [index]
-stats_grade <- stats_grade [index, ]
+stats_grade <- stats_grade [index, , drop = FALSE]
 
-# Reduce labels to one of 'sr_labels', noting that this removes stats
-# "6/approvied-<grade><v>" labels, but those data have been extracted above.
+# Reduce labels to one of 'sr_labels':
 labels <- lapply (labels, function (i) i [which (i %in% gsub ("\\\\", "", sr_labels))])
 # And then to the highest-valued one:
 labels <- vapply (labels, function (i) {
     n <- regmatches (i, gregexpr ("^[0-9]", i))
     i [[which.max (as.integer (unlist (n)))]]
 }, character (1L))
+# Stats badges only for approved packages; before approval, 'statsgrade' is
+# only the grade the authors are aiming for:
+stats_grade [!grepl ("^6", labels), ] <- NA_character_
 
 # SET statistical software review colors and versions
 ## svg_map gets created below from these
