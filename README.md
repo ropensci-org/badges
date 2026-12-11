@@ -22,8 +22,9 @@ on every push to `main`, and on demand. It:
 1. runs [`update_badges.R`](update_badges.R), which reads the labels of all
    issues in `ropensci/software-review` and copies the right badge from the
    [`svgs`](svgs) directory to `pkgsvgs/<issue-number>_status.svg`:
-   - a statistical software badge for issues with a
-     `6/approved-<grade>-v<version>` label, such as `6/approved-gold-v0.2`;
+   - a statistical software badge for issues labelled `6/approved` whose
+     opening comment has both `<!--statsgrade-->` and `<!--statsversion-->`
+     values (see [below](#statistical-software-badges));
    - `peer-reviewed` for other issues labelled `6/approved`;
    - `pending` for issues at stages 3 to 5;
    - `unknown` for anything else.
@@ -49,8 +50,8 @@ created by copying an existing one and editing it.
 ### Statistical software badges
 
 Badges for statistical software packages show the version of the [*Statistical
-Software Standards*](https://stats-devguide.ropensci.org/standards.html) current
-when the package was approved, coloured according to [the grade of standards
+Software Standards*](https://stats-devguide.ropensci.org/standards.html) the
+package was submitted under, coloured according to [the grade of standards
 compliance](https://stats-devguide.ropensci.org/pkgdev.html#pkgdev-badges):
 bronze, silver, or gold. They look like this:
 
@@ -59,12 +60,23 @@ bronze, silver, or gold. They look like this:
 Each new version of the standards needs three new badges in `svgs`, one per
 grade, named `<grade>-v<version>.svg` (for example `gold-v0.3.svg`). Copy the
 previous version's files and replace the version number near the end of each
-file. Nothing else needs to change here: `update_badges.R` matches the labels to
-the file names. The labels themselves (such as `6/approved-gold-v0.3`) are added
-by `ropensci-review-bot` when a stats submission is approved, using the
-`stats_badge` endpoint of
-[`roreviewapi`](https://docs.ropensci.org/roreviewapi/reference/stats_badge.html),
-which reads the current version of the standards.
+file.
+
+Grade and version are read from the opening comment of the review issue, not
+from labels:
+
+```
+Badge grade: <!--statsgrade-->gold<!--end-statsgrade-->
+Standards version: <!--statsversion-->0.2<!--end-statsversion-->
+```
+
+`update_badges.R` joins them into a file name (here `gold-v0.2.svg`). An
+approved issue missing either value, or with no matching file, gets the plain
+`peer-reviewed` badge. To find these, run
+[`check-stats-badges.R`](check-stats-badges.R). The `statsversion` values of
+issues approved before December 2026 were copied from their
+`6/approved-<grade>-v<version>` labels by
+[`backfill-stats-version.R`](backfill-stats-version.R).
 
 ## Adding a new kind of badge
 
