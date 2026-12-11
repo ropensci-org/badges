@@ -73,10 +73,16 @@ Standards version: <!--statsversion-->0.2<!--end-statsversion-->
 `update_badges.R` joins them into a file name (here `gold-v0.2.svg`). An
 approved issue missing either value, or with no matching file, gets the plain
 `peer-reviewed` badge. To find these, run
-[`check-stats-badges.R`](check-stats-badges.R). The `statsversion` values of
-issues approved before December 2026 were copied from their
-`6/approved-<grade>-v<version>` labels by
-[`backfill-stats-version.R`](backfill-stats-version.R).
+[`check-stats-badges.R`](check-stats-badges.R).
+
+`statsversion` was added to existing issues in December 2026 by two one-off
+scripts:
+
+- [`backfill-stats-version.R`](backfill-stats-version.R), for approved issues:
+  the version was copied from their `6/approved-<grade>-v<version>` labels;
+- [`backfill-open-stats-version.R`](backfill-open-stats-version.R), for open
+  submissions not yet approved: the version is the one that applied when the
+  issue was opened (0.2 from 2022-11-25, 0.3 from 2026-10-20).
 
 ## Adding a new kind of badge
 
