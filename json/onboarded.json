@@ -1,5 +1,13 @@
 [
   {
+    "pkgname": "datasusr",
+    "submitted": "milkway",
+    "iss_no": 843,
+    "status": "unknown",
+    "version": "0.2.1",
+    "stats_version": null
+  },
+  {
     "pkgname": "csquares",
     "submitted": "pepijn-devries",
     "iss_no": 830,
