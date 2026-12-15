@@ -96,6 +96,14 @@
     "stats_version": null
   },
   {
+    "pkgname": "bridgr",
+    "submitted": "marcburri",
+    "iss_no": 791,
+    "status": "unknown",
+    "version": "0.1.2.9002",
+    "stats_version": null
+  },
+  {
     "pkgname": "ibger",
     "submitted": "milkway",
     "iss_no": 787,
